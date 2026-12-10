@@ -6,6 +6,10 @@
 
 import type {YargsOptions} from '../third_party/index.js';
 
+interface ToolOption extends YargsOptions {
+  reloadable: true;
+}
+
 /**
  * Options that change the default behavior of tools.
  */
@@ -13,12 +17,14 @@ export const toolOptions = {
   emulateFocusedPages: {
     type: 'boolean',
     default: true,
+    reloadable: true,
     description:
       'When true (default), each discovered page emulates OS focus so multi-agent workflows see focused document APIs. Set --no-emulate-focused-pages when attaching to a visible Brave window so passive MCP tools do not steal desktop focus from the user.',
   },
   backgroundPages: {
     type: 'boolean',
     default: false,
+    reloadable: true,
     description:
       'When true, new_page opens tabs in the background by default (unless the tool call sets background=false). Prefer this when agents share a visible Brave window so new tabs do not raise the browser over the user.',
   },
@@ -28,11 +34,13 @@ export const toolOptions = {
     description:
       'Override the default output format used by take_screenshot when the caller does not specify one. JPEG and WebP are ~3-5x smaller than PNG, which reduces transfer and storage size. To reduce context size use --screenshotMaxWidth / --screenshotMaxHeight, since image tokens scale with dimensions rather than encoded bytes. Unset preserves the existing default ("png").',
     choices: ['jpeg', 'png', 'webp'] as const,
+    reloadable: true,
   },
   screenshotQuality: {
     type: 'number',
     description:
       'Override the default compression quality (0-100) used by take_screenshot for JPEG and WebP when the caller does not specify one. Lower values mean smaller files. Ignored for PNG. Unset preserves the Puppeteer default.',
+    reloadable: true,
     coerce: (value: number | undefined) => {
       if (value === undefined) {
         return;
@@ -49,6 +57,7 @@ export const toolOptions = {
     type: 'number',
     description:
       'Maximum width in pixels for screenshots. If the captured image is wider, it is downscaled (preserving aspect ratio) before being returned. Reduces context size in AI conversations. Unset means no resize.',
+    reloadable: true,
     coerce: (value: number | undefined) => {
       if (value === undefined) {
         return;
@@ -65,6 +74,7 @@ export const toolOptions = {
     type: 'number',
     description:
       'Maximum height in pixels for screenshots. If the captured image is taller, it is downscaled (preserving aspect ratio) before being returned. Can be combined with --screenshot-max-width; the smaller scale factor wins. Unset means no resize.',
+    reloadable: true,
     coerce: (value: number | undefined) => {
       if (value === undefined) {
         return;
@@ -77,4 +87,4 @@ export const toolOptions = {
       return value;
     },
   },
-} satisfies Record<string, YargsOptions>;
+} satisfies Record<string, ToolOption>;
